@@ -77,7 +77,7 @@ export interface WindowInsufficient {
 	readonly status: "insufficient_history";
 	readonly window: DiversificationWindow;
 }
-/** Observed return pairs remain measurable when a portfolio weight is unknown. */
+/** A measured pair needs shared history. Portfolio summaries also need coverage. */
 export interface WindowPartial {
 	readonly status: "partial";
 	readonly reason: "insufficient_valued_coverage";
@@ -96,7 +96,8 @@ export interface WindowPartial {
 	readonly coverage: {
 		readonly analyzedCount: number;
 		readonly totalCount: number;
-		readonly coveredValueShare: null;
+		/** A missing valuation leaves the portfolio denominator unknown. */
+		readonly coveredValueShare: number | null;
 		readonly exclusions: readonly Exclusion[];
 	};
 }
@@ -222,11 +223,7 @@ export function computeWindow(
 		weights: new Map<string, number>(),
 		need,
 	};
-	if (
-		eligible.length < MIN_HOLDINGS ||
-		bookValue <= 0 ||
-		(valuationComplete && covered < COVERED_VALUE_FLOOR * bookValue)
-	) {
+	if (eligible.length < MIN_HOLDINGS || bookValue <= 0) {
 		const reason = !valuationComplete
 			? "insufficient_valued_coverage"
 			: holdings.length < MIN_HOLDINGS
@@ -280,7 +277,7 @@ export function computeWindow(
 				a.id.localeCompare(b.id),
 		),
 	};
-	if (!valuationComplete) {
+	if (!valuationComplete || covered < COVERED_VALUE_FLOOR * bookValue) {
 		return {
 			...noWeights,
 			reading: {
@@ -291,7 +288,10 @@ export function computeWindow(
 				pairs: readPairs(ids, corr, common.length),
 				weightedMeanCorrelation: null,
 				largestGroupShare: null,
-				coverage: { ...coverage, coveredValueShare: null },
+				coverage: {
+					...coverage,
+					coveredValueShare: valuationComplete ? covered / bookValue : null,
+				},
 			},
 		};
 	}

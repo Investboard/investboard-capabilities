@@ -27,6 +27,8 @@ The release check runs tests, types, builds and examples, formatting, catalogue 
 
 Update the package versions, changelogs, `capabilities.json` and the [release index](releases.json) when cutting a release. Preserve existing artifact references and use the original source commit for archived package builds. Run the check from the release commit and attach the verified tarballs to its GitHub Release.
 
+List a methodology ID only once in `methodologies`. When another engine in the same package keeps its existing method, use `reuses` to map that ID to the original pinned package version. Mark a pending release as `"status": "planned"` until the archive is ready.
+
 Use focused tests while working on a single module. A pull request should explain what someone can now do, why the calculation or behavior changed, and how to reproduce an example.
 
 ## License

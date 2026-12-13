@@ -176,7 +176,7 @@ describe("computeWindow, a series that never moved", () => {
 		expect(r.matrix.flat().every((v) => Number.isFinite(v))).toBe(true);
 	});
 });
-describe("computeWindow, refusals", () => {
+describe("computeWindow, insufficient coverage or history", () => {
 	it("requires two eligible holdings for a measured pair", () => {
 		const two = oneYearBook().filter((h) => h.id === "A" || h.id === "B");
 		expect(computeWindow(two, ANCHOR, "1y").reading.status).toBe("available");
@@ -184,7 +184,7 @@ describe("computeWindow, refusals", () => {
 			"insufficient_history",
 		);
 	});
-	it("refuses when eligible holdings cover less than 60 % of the value", () => {
+	it("keeps all three pairs when an unmeasured holding dominates the portfolio", () => {
 		const book: DiversificationHolding[] = [
 			...oneYearBook().filter((h) => ["A", "B", "C"].includes(h.id)),
 			{
@@ -194,9 +194,27 @@ describe("computeWindow, refusals", () => {
 				exclusion: "no_market_series",
 			},
 		];
-		expect(computeWindow(book, ANCHOR, "1y").reading.status).toBe(
-			"insufficient_history",
-		);
+		const control = computeWindow(book.slice(0, 3), ANCHOR, "1y").reading;
+		if (control.status !== "available")
+			throw Error("expected three eligible holdings");
+		const { reading, weights } = computeWindow(book, ANCHOR, "1y");
+		expect(reading).toMatchObject({
+			status: "partial",
+			reason: "insufficient_valued_coverage",
+			pairs: control.pairs,
+			coverage: {
+				analyzedCount: 3,
+				totalCount: 4,
+				coveredValueShare: 60000 / 260000,
+				exclusions: [{ id: "HOUSE", reason: "no_market_series", since: null }],
+			},
+			weightedMeanCorrelation: null,
+			largestGroupShare: null,
+		});
+		expect(control.pairs).toHaveLength(3);
+		expect(weights.size).toBe(0);
+		expect(reading).not.toHaveProperty("groups");
+		expect(reading).not.toHaveProperty("holdings");
 	});
 	it("refuses a window longer than the history", () => {
 		expect(computeWindow(oneYearBook(), ANCHOR, "5y").reading.status).toBe(

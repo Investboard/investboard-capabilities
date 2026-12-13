@@ -115,7 +115,28 @@ function readReleaseIndex(catalogue) {
 			methods.add(method);
 		}
 	}
-	return artifacts;
+	// Each method has exactly one original release. A package that updates
+	// only one engine can also export another engine's unchanged method.
+	return artifacts.map((artifact) => {
+		const { reuses } = artifact;
+		if (reuses === undefined) return artifact;
+		assert(reuses && typeof reuses === "object" && !Array.isArray(reuses));
+		for (const [method, version] of Object.entries(reuses)) {
+			const original = artifacts.find(
+				(a) => a.package === artifact.package && a.version === version,
+			);
+			assert(
+				original?.sourceCommit &&
+					original.methodologies.includes(method) &&
+					!artifact.methodologies.includes(method),
+				"Missing original archived methodology " + method + " at " + version,
+			);
+		}
+		return {
+			...artifact,
+			methodologies: [...artifact.methodologies, ...Object.keys(reuses)],
+		};
+	});
 }
 
 function pack(artifact, packagePath, destination) {
