@@ -112,10 +112,11 @@ least `classificationMinEquity` of the portfolio and less than
 - Pearson coefficients with a Fisher 95% interval. Bands: close from
   `bandCloseFrom`, partial from `bandPartialFrom`, low linear correlation from
   `bandLowLinearFrom`, otherwise opposite; undetermined when the interval
-  spans two boundaries. Near-duplicates from `correlationNearDuplicate`. Groups
-  by average linkage while their mean correlation is at least
-  `correlationGroupThreshold`. The `correlationWorstWeeks` worst weeks are
-  reported.
+  spans two boundaries.
+- An available window reports near-duplicates from `correlationNearDuplicate`,
+  groups by average linkage at `correlationGroupThreshold` and holding results
+  for the `correlationWorstWeeks` worst weeks. Comparing bands requires both
+  the one-year and five-year windows to be available.
 
 Historical correlation describes the observed period. It is not holdings
 overlap and does not predict future diversification.
