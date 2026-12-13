@@ -223,7 +223,7 @@ export function computeWindow(
 		weights: new Map<string, number>(),
 		need,
 	};
-	if (eligible.length < MIN_HOLDINGS || bookValue <= 0) {
+	if (eligible.length < MIN_HOLDINGS || (valuationComplete && bookValue <= 0)) {
 		const reason = !valuationComplete
 			? "insufficient_valued_coverage"
 			: holdings.length < MIN_HOLDINGS

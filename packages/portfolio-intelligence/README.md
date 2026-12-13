@@ -25,7 +25,7 @@ Build a tarball from the repository root:
 pnpm --filter @investboard/portfolio-intelligence build
 pnpm --dir packages/portfolio-intelligence pack --pack-destination /tmp
 # In your application:
-pnpm add /tmp/investboard-portfolio-intelligence-0.7.0.tgz
+pnpm add /tmp/investboard-portfolio-intelligence-0.8.0.tgz
 ```
 
 The ESM package exports these functions and their TypeScript request and result types:
@@ -125,6 +125,7 @@ An explicit security profile `issuerName` supplies the issuer identity across li
 
 `CorrelationRequest` declares `asOf`, `baseCurrency`, the holdings with their values, price currencies and optional caller-declared `closeBasis` (`price` or `total_return`), daily or weekly `closes`, and `fx` where one unit of a currency equals `rateToBase` units of the base currency.
 
+- Use `value: null` when a holding’s current value is unknown. Three holdings with enough shared history still give three measured pairs even if all three current values are missing. An explicit zero excludes that holding.
 - Closes become weekly closes on Fridays, ending on the last Friday strictly before `asOf`. Returns are week over week.
 - A foreign close converts at the latest rate on or before its date, at most four days old; without any rate the holding is excluded as `no_fx`.
 - Windows are 52, 156, 260 and 520 weeks. A holding needs returns in 80% of a window's weeks (`short_history`); a constant series is excluded (`flat_series`), never given a coefficient of 0. All pairs share one common sample of weeks.
@@ -138,7 +139,7 @@ Historical correlation describes the observed period. It is distinct from holdin
 
 ## Retained evidence and replay
 
-Every result carries an immutable snapshot with its input and methodology. `replayPortfolioAnalysis` accepts `portfolio-intelligence-v6`. `replayCorrelations` accepts `weekly-common-sample-correlation-v5`. Replay v4 correlations with the 0.6.0 archive in the [release index](../../releases.json). To run a new evaluation under the current methodology, pass the saved request to the corresponding analysis function and keep the new snapshot separately.
+Every result carries an immutable snapshot with its input and methodology. `replayPortfolioAnalysis` accepts `portfolio-intelligence-v6`. `replayCorrelations` accepts `weekly-common-sample-correlation-v6`. Replay v5 correlations with 0.7.0 and v4 correlations with 0.6.0 from the [release index](../../releases.json). To run a new evaluation under the current methodology, pass the saved request to the corresponding analysis function and keep the new snapshot separately.
 
 ## Bounds and verification
 
@@ -153,7 +154,7 @@ pnpm example:intelligence
 pnpm format:check
 ```
 
-The [catalogue](../../capabilities.json) records the app comparisons for each version. The 0.7.0 comparison used a synthetic one-year pair at 60%, 59% and unknown value coverage. The dates, sample counts, coefficients, confidence intervals and bands matched the app in all three cases.
+The [catalogue](../../capabilities.json) records the app comparisons for each version. The 0.8.0 comparison used three synthetic histories across four windows and seven valuation cases. All 84 pair readings matched the app on dates, sample counts, coefficients, confidence intervals and bands. Both engines withheld weighted figures whenever a valuation was missing.
 
 ## Use it with an AI agent
 

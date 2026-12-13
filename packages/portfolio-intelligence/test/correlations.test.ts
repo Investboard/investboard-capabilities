@@ -224,10 +224,94 @@ describe("measureCorrelations", () => {
 		}
 	});
 
-	it("requires the original engine to replay a correlation v4 snapshot", () => {
+	it("keeps all three dated pairs when some or all current values are missing", () => {
+		const base = request();
+		const priced: CorrelationRequest = {
+			...base,
+			holdings: [
+				{ id: "A", value: 30, priceCurrency: "EUR", closeBasis: "price" },
+				{ id: "C", value: 50, priceCurrency: "EUR" },
+				{
+					id: "D",
+					value: 20,
+					priceCurrency: "USD",
+					closeBasis: "total_return",
+				},
+			],
+			closes: base.closes.filter(
+				({ id, date }) => id !== "B" && (id !== "D" || date >= "2025-11-15"),
+			),
+			fx: DATES.map((date, i) => ({
+				currency: "USD",
+				date,
+				rateToBase: 0.9 + i / 10000,
+			})),
+		};
+		const full = measureCorrelations(priced).windows[0]!;
+		if (full.status !== "available") throw Error("expected a full reading");
+		expect(full.pairs).toHaveLength(3);
+		expect(full.commonWeeks).toBeLessThan(full.weeks);
+		for (const missing of [["D"], ["A", "C"], ["A", "C", "D"]]) {
+			const result = measureCorrelations({
+				...priced,
+				holdings: priced.holdings.map((h) =>
+					missing.includes(h.id) ? { ...h, value: null } : h,
+				),
+			});
+			const partial = result.windows[0]!;
+			if (partial.status !== "partial")
+				throw Error("expected a partial reading");
+			expect(partial.pairs).toEqual(full.pairs);
+			expect(partial).toMatchObject({
+				from: full.from,
+				to: full.to,
+				commonWeeks: full.commonWeeks,
+				seriesBasis: full.seriesBasis,
+				coverage: {
+					analyzedCount: 3,
+					totalCount: 3,
+					coveredValueShare: null,
+					exclusions: [],
+				},
+				weightedMeanCorrelation: null,
+				largestGroupShare: null,
+			});
+			expect(partial).not.toHaveProperty("groups");
+			expect(partial).not.toHaveProperty("holdings");
+			expect(result.windows[1]?.status).toBe("insufficient_history");
+			expect(
+				replayCorrelations(JSON.parse(JSON.stringify(result.snapshot))),
+			).toEqual(result);
+		}
+	});
+
+	it("still requires FX and excludes known zero positions when values are missing", () => {
+		const base = request();
+		const result = measureCorrelations({
+			...base,
+			holdings: [
+				{ id: "A", value: null, priceCurrency: "EUR" },
+				{ id: "B", value: 0, priceCurrency: "EUR" },
+				{ id: "C", value: null, priceCurrency: "EUR" },
+				{ id: "D", value: null, priceCurrency: "USD" },
+			],
+		});
+		const partial = result.windows[0]!;
+		if (partial.status !== "partial") throw Error("expected a partial reading");
+		expect(partial.pairs).toMatchObject([{ a: "A", b: "C" }]);
+		expect(partial.coverage.exclusions).toMatchObject([
+			{ id: "B", reason: "no_value" },
+			{ id: "D", reason: "no_fx" },
+		]);
+	});
+
+	it.each([
+		"v4",
+		"v5",
+	])("requires the original engine to replay a correlation %s snapshot", (version) => {
 		expect(() =>
 			replayCorrelations({
-				methodologyVersion: "weekly-common-sample-correlation-v4",
+				methodologyVersion: "weekly-common-sample-correlation-" + version,
 				request: request(),
 			}),
 		).toThrow(/original package/);

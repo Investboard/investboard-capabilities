@@ -312,6 +312,7 @@ export interface CorrelationRequest {
 	holdings: Array<{
 		id: string;
 		name?: string;
+		/** Current base-currency value. Pass null to keep history when the value is unknown. */
 		value: number | null;
 		priceCurrency: string;
 		/** What the supplied closing series represents; omitted when unknown. */

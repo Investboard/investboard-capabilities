@@ -175,7 +175,7 @@ describe("issuer disclosure", () => {
 	});
 });
 
-it("retains only supported dated pairs when a whole-book weight is unknown", () => {
+function withUnvaluedHistory(startWeek: number): CorrelationRequest {
 	const holdings: CorrelationRequest["holdings"] = [
 		{ id: "A", value: 200, priceCurrency: "EUR", closeBasis: "price" },
 		{ id: "B", value: 300, priceCurrency: "EUR" },
@@ -196,9 +196,38 @@ it("retains only supported dated pairs when a whole-book weight is unknown", () 
 			{ id: "A", date, close: first },
 			{ id: "B", date, close: second },
 		);
-		if (k >= 8) closes.push({ id: "C", date, close: second });
+		if (k >= startWeek) closes.push({ id: "C", date, close: second });
 	}
-	const request = { asOf, baseCurrency, holdings, closes };
+	return { asOf, baseCurrency, holdings, closes };
+}
+
+it("aligns every pair to the 44 shared weeks of an unvalued holding", () => {
+	const request = withUnvaluedHistory(8);
+	const window = measureCorrelations(request).windows[0]!;
+	if (window.status !== "partial") throw Error("missing observed pairs");
+	expect(window.from).toBe("2024-09-06");
+	expect(window.to).toBe("2025-07-11");
+	expect(window.commonWeeks).toBe(44);
+	expect(window.seriesBasis).toEqual([
+		{ id: "A", basis: "price" },
+		{ id: "B", basis: "unspecified" },
+		{ id: "C", basis: "total_return" },
+	]);
+	expect(window.pairs).toMatchObject([
+		{ a: "B", b: "C", n: 44, correlation: 1, interval: [1, 1], band: "close" },
+		{ a: "A", b: "B", n: 44, band: "low_linear" },
+		{ a: "A", b: "C", n: 44, band: "low_linear" },
+	]);
+	for (const pair of window.pairs.slice(1)) {
+		expect(pair.correlation).toBeCloseTo(0, 13);
+		expect(pair.interval?.[0]).toBeCloseTo(-0.2968855, 7);
+		expect(pair.interval?.[1]).toBeCloseTo(0.2968855, 7);
+	}
+});
+
+it("retains 52 weeks for the other pair when an unvalued holding has only 41 weeks", () => {
+	const request = withUnvaluedHistory(11);
+	const { holdings, closes } = request;
 	const result = measureCorrelations(request);
 	const window = result.windows[0]!;
 	expect(window.status).toBe("partial");
@@ -206,6 +235,9 @@ it("retains only supported dated pairs when a whole-book weight is unknown", () 
 	expect(window.from).toBe("2024-07-12");
 	expect(window.to).toBe("2025-07-11");
 	expect(window.coverage.coveredValueShare).toBeNull();
+	expect(window.coverage.exclusions).toMatchObject([
+		{ id: "C", reason: "short_history" },
+	]);
 	expect(window.weightedMeanCorrelation).toBeNull();
 	expect(window.largestGroupShare).toBeNull();
 	expect(window.seriesBasis).toEqual([

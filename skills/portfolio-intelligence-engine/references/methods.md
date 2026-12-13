@@ -105,6 +105,8 @@ least `classificationMinEquity` of the portfolio and less than
   `correlationEligibleShare` of the weeks; a constant series is excluded,
   never given 0. All pairs share one common sample of weeks.
 - A window needs `correlationMinHoldings` eligible holdings to measure pairs.
+  Holdings with `value: null` remain eligible through their history, even if
+  every current valuation is missing. An explicit zero excludes the holding.
   Keep the dated pairs and their closing-series basis even when coverage is
   below `correlationCoveredValueFloor`. Excluded known value stays in the
   denominator. If a holding value is missing, the share is unknown. Both

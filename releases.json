@@ -29,8 +29,17 @@
 		},
 		{
 			"package": "@investboard/portfolio-intelligence",
+			"version": "0.8.0",
+			"tag": "portfolio-intelligence-v0.8.0",
+			"status": "planned",
+			"methodologies": ["weekly-common-sample-correlation-v6"],
+			"reuses": { "portfolio-intelligence-v6": "0.6.0" }
+		},
+		{
+			"package": "@investboard/portfolio-intelligence",
 			"version": "0.7.0",
 			"tag": "portfolio-intelligence-v0.7.0",
+			"sourceCommit": "b335437c80642cd0bdcb42d67ff8cc9f7d12099f",
 			"methodologies": ["weekly-common-sample-correlation-v5"],
 			"reuses": { "portfolio-intelligence-v6": "0.6.0" }
 		},

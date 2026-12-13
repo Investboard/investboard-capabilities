@@ -24,7 +24,7 @@ import {
 } from "./validation.js";
 
 export const CORRELATION_METHODOLOGY_VERSION =
-	"weekly-common-sample-correlation-v5" as const;
+	"weekly-common-sample-correlation-v6" as const;
 
 export type CorrelationWindow = WindowReading;
 
@@ -70,9 +70,11 @@ export function measureCorrelations(
 	const anchor = anchorFriday(request.asOf);
 
 	const holdings: DiversificationHolding[] = request.holdings.map((h) => {
-		const value = h.value ?? 0;
-		if (!(value > 0))
+		if (h.value === 0)
 			return { id: h.id, valueBase: 0, dailyBase: null, exclusion: "no_value" };
+		// A missing valuation can still have history. The book stays incomplete
+		// below, so this sorting fallback never becomes a portfolio weight.
+		const value = h.value ?? 0;
 		const daily: DatedValue[] = (closes.get(h.id) ?? []).map((c) => ({
 			date: c.date,
 			value: c.close,
@@ -82,7 +84,7 @@ export function measureCorrelations(
 				id: h.id,
 				valueBase: value,
 				dailyBase: null,
-				exclusion: "no_market_series",
+				exclusion: h.value === null ? "no_value" : "no_market_series",
 			};
 		if (h.priceCurrency === request.baseCurrency)
 			return {
