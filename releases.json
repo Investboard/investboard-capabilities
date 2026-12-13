@@ -31,7 +31,6 @@
 			"package": "@investboard/portfolio-intelligence",
 			"version": "0.7.0",
 			"tag": "portfolio-intelligence-v0.7.0",
-			"status": "planned",
 			"methodologies": ["weekly-common-sample-correlation-v5"],
 			"reuses": { "portfolio-intelligence-v6": "0.6.0" }
 		},
