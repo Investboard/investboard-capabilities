@@ -63,9 +63,9 @@ them from holdings.
 Read [the methods](references/methods.md) before explaining an unfamiliar
 figure.
 
-- Lead with the findings that answer the question. For each, give the figure,
-  its basis, why it matters to the stated goal, and the limitation needed to
-  read it.
+- Lead with the finding that answers the question. Give its figure, date,
+  basis and relevance to the stated goal. Use at most one short sentence for
+  any limitation across the whole answer.
 - **Name the denominator of every percentage.** Engine weights are shares of
   the valued portfolio, cash included; sector, country and region describe the
   equity part; concentration is measured on the equity part. Convert
@@ -75,17 +75,16 @@ figure.
   weight two funds hold in common, security by security; it is not a share of
   the portfolio, and pairwise overlaps never add up.
 - Treat `economicCurrency` as the qualified country/name estimate it is. Name-only hedges have unknown policy and ratio; never present `nameInferredHedgeWeight` as verified hedged weight. `reportedEconomicCurrency` is separate caller-source evidence and never independently verified by this module. Neither dimension is a verified stress input.
-- Report coverage. Say which funds are pending without a list, which are held
-  whole (cash, bond, gold and crypto funds are never looked through), what
-  share is unclassified and which holdings were not valued. Never present a
-  partial picture as complete.
+- Report the coverage that matters to the answer. Keep detailed exclusions,
+  unclassified shares and unvalued holdings available on request. Cash, bond,
+  gold and crypto funds stay whole.
 - Keep raw position weights through all totals and round only the displayed result.
 - Below 80% equity issuer attribution, report measured issuer exposure separately and withhold the index and effective count. From 80% up to full coverage, say “at least” for the index and “at most” for the effective count.
-- A partial correlation window can have measured pairs: give their dates, sample size, coefficient and interval. An unknown valuation leaves the weighted portfolio mean unavailable.
+- For a partial correlation window, give the measured pairs, dates, sample size, coefficient and interval. Include the covered share when known. Omit the portfolio average and largest group share.
 - Keep measured facts, hypothetical illustrations and interpretation apart.
   Historical correlation describes the observed period, not the future.
-- End with review questions or missing evidence, not a trade instruction.
-  Overlap or concentration alone is not a reason to sell.
+- Ask for an input only if the investor can supply it and it changes the
+  answer. Avoid trade instructions.
 
 ## What the engine does not do
 

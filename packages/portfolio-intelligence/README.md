@@ -25,7 +25,7 @@ Build a tarball from the repository root:
 pnpm --filter @investboard/portfolio-intelligence build
 pnpm --dir packages/portfolio-intelligence pack --pack-destination /tmp
 # In your application:
-pnpm add /tmp/investboard-portfolio-intelligence-0.6.0.tgz
+pnpm add /tmp/investboard-portfolio-intelligence-0.7.0.tgz
 ```
 
 The ESM package exports these functions and their TypeScript request and result types:
@@ -128,14 +128,16 @@ An explicit security profile `issuerName` supplies the issuer identity across li
 - Closes become weekly closes on Fridays, ending on the last Friday strictly before `asOf`. Returns are week over week.
 - A foreign close converts at the latest rate on or before its date, at most four days old; without any rate the holding is excluded as `no_fx`.
 - Windows are 52, 156, 260 and 520 weeks. A holding needs returns in 80% of a window's weeks (`short_history`); a constant series is excluded (`flat_series`), never given a coefficient of 0. All pairs share one common sample of weeks.
-- A window is `insufficient_history` with fewer than two eligible holdings or below 60% of portfolio value. Excluded known value stays in the denominator. A missing holding value makes the whole-book denominator unknown. A window with sufficient common history for two or more valued holdings then returns `partial`, its actual date range, observed pairs, sample counts and intervals. Its covered value share, weighted mean and largest group share are null. Each measured window lists the `seriesBasis` of its eligible holdings, using `unspecified` when the caller supplies no basis.
+- Fewer than two eligible holdings give `insufficient_history`. Otherwise the window reports the measured pairs, dates, sample counts, intervals and `seriesBasis` for each eligible holding. An omitted basis reads `unspecified`.
+- With all holding values known, `coverage.coveredValueShare` divides the eligible holdings' value by the entire portfolio value, including excluded holdings. Coverage of at least 60% gives `available`. Below 60%, the window returns `partial` with the measured share. A missing holding value also gives `partial`, with a null share.
+- In a `partial` window, `weightedMeanCorrelation` and `largestGroupShare` are null. For example, two eligible holdings worth €30 and €29 alongside €41 in cash give 59% coverage. The pair keeps its coefficient and confidence interval.
 - Each pair has a Pearson coefficient, a Fisher 95% interval and a band: close from 0.7, partial from 0.3, low_linear from -0.3, otherwise opposite, and undetermined when the interval spans two or more boundaries. Pairs at 0.95 or above are near-duplicates. Groups form by average linkage while the mean correlation between them is at least 0.7. The value-weighted mean correlation, the ten worst weeks and the 5-year versus 1-year band changes are reported.
 
 Historical correlation describes the observed period. It is distinct from holdings overlap and does not predict future diversification.
 
 ## Retained evidence and replay
 
-Every result carries an immutable snapshot with its input and methodology. `replayPortfolioAnalysis` accepts `portfolio-intelligence-v6`. `replayCorrelations` accepts `weekly-common-sample-correlation-v4`. Find the matching historical tarball in the [release index](../../releases.json). To run a new evaluation under the current methodology, pass the saved request to the corresponding analysis function and keep the new snapshot separately.
+Every result carries an immutable snapshot with its input and methodology. `replayPortfolioAnalysis` accepts `portfolio-intelligence-v6`. `replayCorrelations` accepts `weekly-common-sample-correlation-v5`. Replay v4 correlations with the 0.6.0 archive in the [release index](../../releases.json). To run a new evaluation under the current methodology, pass the saved request to the corresponding analysis function and keep the new snapshot separately.
 
 ## Bounds and verification
 
@@ -150,7 +152,7 @@ pnpm example:intelligence
 pnpm format:check
 ```
 
-The [catalogue](../../capabilities.json) records a local app comparison across the seven synthetic portfolios, an ambiguous constituent listing, and complete, foreign-currency and partially valued correlation requests. The released 0.5.0 archive passed 11 of 12 checks, retaining a conflicting listing symbol that the app withheld. The 0.6.0 candidate passed all 12. Correlation v4 also carries the app's unavailable-history reasons.
+The [catalogue](../../capabilities.json) records the app comparisons for each version. The 0.7.0 comparison used a synthetic one-year pair at 60%, 59% and unknown value coverage. The dates, sample counts, coefficients, confidence intervals and bands matched the app in all three cases.
 
 ## Use it with an AI agent
 

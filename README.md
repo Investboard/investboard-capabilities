@@ -124,6 +124,8 @@ Ready to add a capability to your own engine? **[Build the stress-testing module
 
 ## Replay a saved calculation
 
+The `methodologies` list identifies the original release for each method. A `reuses` entry points to the original package version when a newer release keeps that method unchanged.
+
 Find the saved snapshot's exact `methodologyVersion` in the [release index](releases.json). The entry gives the package version, GitHub release tag and source commit for archived packages. Entries marked planned refer to upcoming releases and can be built from source. Download the matching `.tgz` from [GitHub Releases](https://github.com/Investboard/investboard-capabilities/releases), install it with `npm install ./<archive>.tgz`, then call the package's replay function with the saved snapshot. Use a separate project when you need an older package version alongside the current one.
 
 ## Available modules

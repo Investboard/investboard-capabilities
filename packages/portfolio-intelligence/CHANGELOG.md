@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+- Correlation v5 keeps every measured pair when eligible holdings cover less than 60% of portfolio value. The window now returns `partial` with the original sample, coefficients and intervals. The weighted mean and largest group share stay unavailable.
+- A partial window's `coverage.coveredValueShare` is now `number | null`. It reports the measured share when all holding values are known and stays null when a value is missing.
+- Use 0.6.0 to replay correlation v4 snapshots. Portfolio analysis and its v6 replay remain unchanged.
+
 ## 0.6.0 (2026-11-27)
 
 - Group duplicate disclosures of one constituent ISIN before choosing its listing symbol. Conflicting symbols leave the listing unresolved, and the combined weight still contributes to exposure and overlap.

@@ -162,6 +162,77 @@ describe("measureCorrelations", () => {
 		expect(reasons.F).toBe("no_value");
 	});
 
+	it("keeps the same dated pair at 60%, 59% and unknown portfolio coverage", () => {
+		const base = request();
+		const closes = base.closes.filter(({ id }) => id === "A" || id === "C");
+		const measure = (a: number, cash: number | null) =>
+			measureCorrelations({
+				...base,
+				closes,
+				holdings: [
+					{ id: "A", value: a, priceCurrency: "EUR", closeBasis: "price" },
+					{
+						id: "C",
+						value: 30,
+						priceCurrency: "EUR",
+						closeBasis: "total_return",
+					},
+					{ id: "Cash", value: cash, priceCurrency: "EUR" },
+				],
+			});
+		const atFloor = measure(30, 40).windows[0]!;
+		if (atFloor.status !== "available")
+			throw Error("expected a full reading at 60%");
+		expect(atFloor.coverage.coveredValueShare).toBe(0.6);
+		expect(atFloor.pairs).toHaveLength(1);
+		expect(atFloor.weightedMeanCorrelation).toBeCloseTo(
+			atFloor.pairs[0]!.correlation,
+		);
+		for (const [cash, share] of [
+			[41, 0.59],
+			[null, null],
+		] as const) {
+			const result = measure(29, cash);
+			const window = result.windows[0]!;
+			if (window.status !== "partial")
+				throw Error("expected a partial reading");
+			expect(window.pairs).toEqual(atFloor.pairs);
+			expect(window).toMatchObject({
+				from: atFloor.from,
+				to: atFloor.to,
+				commonWeeks: atFloor.commonWeeks,
+				seriesBasis: atFloor.seriesBasis,
+				reason: "insufficient_valued_coverage",
+				weightedMeanCorrelation: null,
+				largestGroupShare: null,
+				coverage: {
+					analyzedCount: 2,
+					totalCount: 3,
+					coveredValueShare: share,
+					exclusions: [
+						{
+							id: "Cash",
+							reason: cash === null ? "no_value" : "no_market_series",
+						},
+					],
+				},
+			});
+			expect(result.windows[1]?.status).toBe("insufficient_history");
+			expect(
+				replayCorrelations(JSON.parse(JSON.stringify(result.snapshot))),
+			).toEqual(result);
+		}
+	});
+
+	it("requires the original engine to replay a correlation v4 snapshot", () => {
+		expect(() =>
+			replayCorrelations({
+				methodologyVersion: "weekly-common-sample-correlation-v4",
+				request: request(),
+			}),
+		).toThrow(/original package/);
+	});
+
 	it("replays a saved snapshot to the same result", () => {
 		const result = measureCorrelations(request());
 		expect(
