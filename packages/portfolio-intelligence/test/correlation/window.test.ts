@@ -221,4 +221,19 @@ describe("computeWindow, insufficient coverage or history", () => {
 			"insufficient_history",
 		);
 	});
+	it("uses an unvalued book's histories without constructing weights", () => {
+		const book = oneYearBook()
+			.slice(0, 2)
+			.map((h) => ({ ...h, valueBase: 0 }));
+		const { reading, weights } = computeWindow(book, ANCHOR, "1y", false);
+		expect(reading).toMatchObject({
+			status: "partial",
+			pairs: [{ a: "A", b: "B" }],
+			coverage: { coveredValueShare: null },
+		});
+		expect(weights.size).toBe(0);
+		expect(computeWindow(book, ANCHOR, "1y", true).reading.status).toBe(
+			"insufficient_history",
+		);
+	});
 });

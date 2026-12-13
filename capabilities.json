@@ -59,7 +59,7 @@
 		{
 			"id": "portfolio-intelligence",
 			"name": "Portfolio look-through and diversification",
-			"version": "0.7.0",
+			"version": "0.8.0",
 			"package": "@investboard/portfolio-intelligence",
 			"path": "packages/portfolio-intelligence",
 			"license": "Apache-2.0",
@@ -67,10 +67,15 @@
 			"description": "See what a portfolio really owns: look through equity funds, qualify currency proxies separately from source-backed evidence, measure exposures, fund overlap, company concentration and coverage, read historical correlations, and replay saved analyses.",
 			"documentation": "packages/portfolio-intelligence/README.md",
 			"appParity": {
-				"scope": "Local comparison of 0.7.0 against the app's EUR Diversification calculation. A synthetic one-year pair matched on dates, sample count, coefficient, interval and band at 60%, 59% and unknown value coverage.",
+				"scope": "Local comparison of 0.8.0 against the app's EUR Diversification calculation. All 84 synthetic pair readings matched across seven valuation cases and four windows, including three histories with no current valuations. Dates, sample counts, coefficients, intervals, bands and availability of weighted figures matched.",
 				"app": "investboard",
-				"commit": "30f01f4e9542687a4f6ed8853b9e690c6b6a8ac4",
+				"commit": "68bec570e0d182904bd7547b61009e87047e5fd6",
 				"previous": [
+					{
+						"scope": "Local comparison of 0.7.0 against the app's EUR Diversification calculation. A synthetic one-year pair matched on dates, sample count, coefficient, interval and band at 60%, 59% and unknown value coverage.",
+						"app": "investboard",
+						"commit": "30f01f4e9542687a4f6ed8853b9e690c6b6a8ac4"
+					},
 					{
 						"scope": "Local standalone comparison with the app’s X-Ray and EUR Diversification calculations on synthetic inputs. All 12 cases passed for the 0.6.0 candidate.",
 						"app": "investboard",
@@ -83,7 +88,7 @@
 					}
 				]
 			},
-			"correlationMethodologyVersion": "weekly-common-sample-correlation-v5"
+			"correlationMethodologyVersion": "weekly-common-sample-correlation-v6"
 		}
 	]
 }

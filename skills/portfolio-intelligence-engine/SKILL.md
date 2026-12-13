@@ -55,8 +55,9 @@ when the investor requests a snapshot. Keep these files local.
 For correlations, nested requests or inputs the CSV columns cannot express,
 write a JSON request and call `analyzePortfolio` or `measureCorrelations` from
 `packages/portfolio-intelligence/dist/index.js` in a short script. The package
-README documents every field. Correlations need dated prices: never estimate
-them from holdings.
+README documents every field. Supply dated prices for correlations. Pass
+`value: null` for each unknown current value and keep its price history.
+An explicit zero excludes that holding.
 
 ## Explain
 

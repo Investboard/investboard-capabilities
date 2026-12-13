@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 (planned)
+
+- Correlation v6 measures pairs from aligned histories even when some or all current values are missing. Pass `value: null` for an unknown valuation. An explicit zero remains excluded.
+- Any unknown value keeps the covered share, weighted mean and largest group share null. The sample still requires enough shared weeks, price movement and applicable FX rates.
+- Replay correlation v5 snapshots with 0.7.0. Portfolio analysis and its v6 replay remain unchanged.
+
 ## 0.7.0 (2026-12-13)
 
 - Correlation v5 keeps every measured pair when eligible holdings cover less than 60% of portfolio value. The window now returns `partial` with the original sample, coefficients and intervals. The weighted mean and largest group share stay unavailable.
